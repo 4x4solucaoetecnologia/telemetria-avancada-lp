@@ -1,0 +1,2217 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Telemetria Avançada | 4x4 Rastreamento – Câmera G40PRO Hikvision + ADAS + CAN</title>
+  <meta name="description" content="Transforme seu caminhão numa máquina de cortar custos. Câmera G40PRO Hikvision, ADAS, leitura de rede CAN e gestão inteligente de motoristas." />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ===========================
+       RESET & BASE
+    =========================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --yellow:   #FFCB00;
+      --yellow-d: #E6B800;
+      --black:    #0D0D0D;
+      --dark:     #1A1A1A;
+      --gray:     #2C2C2C;
+      --mid:      #555555;
+      --light:    #F5F5F5;
+      --white:    #FFFFFF;
+      --radius:   12px;
+      --shadow:   0 4px 32px rgba(0,0,0,.18);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--white);
+      color: var(--dark);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    img { max-width: 100%; display: block; }
+    a   { text-decoration: none; color: inherit; }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ===========================
+       UTILS
+    =========================== */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--yellow);
+      color: var(--black);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 100px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 16px 36px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 16px;
+      cursor: pointer;
+      transition: transform .18s, box-shadow .18s, background .18s;
+      border: none;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+
+    .btn-yellow {
+      background: var(--yellow);
+      color: var(--black);
+    }
+    .btn-yellow:hover { background: var(--yellow-d); }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--white);
+      border: 2px solid var(--white);
+    }
+    .btn-outline:hover { background: var(--white); color: var(--black); }
+
+    .btn-dark {
+      background: var(--black);
+      color: var(--white);
+    }
+    .btn-dark:hover { background: var(--gray); }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--yellow);
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: clamp(28px, 4vw, 46px);
+      font-weight: 900;
+      line-height: 1.15;
+      color: var(--dark);
+    }
+
+    .section-title.white { color: var(--white); }
+
+    .section-sub {
+      font-size: 18px;
+      color: var(--mid);
+      margin-top: 16px;
+      max-width: 640px;
+    }
+    .section-sub.white { color: rgba(255,255,255,.75); }
+
+    /* ===========================
+       NAV
+    =========================== */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: var(--black);
+      border-bottom: 2px solid var(--yellow);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-logo-mark {
+      width: 36px;
+      height: 36px;
+      background: var(--yellow);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 18px;
+      color: var(--black);
+    }
+
+    .nav-logo-text {
+      color: var(--white);
+      font-weight: 800;
+      font-size: 17px;
+      line-height: 1.2;
+    }
+    .nav-logo-text span { color: var(--yellow); }
+
+    .nav-cta { font-size: 14px; padding: 10px 24px; }
+
+    /* ===========================
+       HERO
+    =========================== */
+    #hero {
+      background: var(--black);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding-top: 80px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      align-items: center;
+      padding: 80px 0;
+    }
+
+    .hero-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .hero-title {
+      font-size: clamp(36px, 5vw, 60px);
+      font-weight: 900;
+      color: var(--white);
+      line-height: 1.1;
+    }
+    .hero-title em {
+      font-style: normal;
+      color: var(--yellow);
+    }
+
+    .hero-sub {
+      font-size: 18px;
+      color: rgba(255,255,255,.7);
+      margin-top: 20px;
+      max-width: 520px;
+      line-height: 1.7;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 14px;
+      margin-top: 36px;
+      flex-wrap: wrap;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 32px;
+      margin-top: 48px;
+      padding-top: 32px;
+      border-top: 1px solid rgba(255,255,255,.1);
+    }
+
+    .stat-item { }
+    .stat-number {
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--yellow);
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 13px;
+      color: rgba(255,255,255,.55);
+      margin-top: 4px;
+    }
+
+    /* Camera visual card */
+    .hero-visual {
+      position: relative;
+    }
+
+    .camera-card {
+      background: var(--dark);
+      border: 1px solid rgba(255,203,0,.2);
+      border-radius: 20px;
+      padding: 32px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .camera-card::before {
+      content: '';
+      position: absolute;
+      top: -60px;
+      right: -60px;
+      width: 200px;
+      height: 200px;
+      background: radial-gradient(circle, rgba(255,203,0,.15) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .cam-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--yellow);
+      margin-bottom: 16px;
+    }
+
+    .cam-name {
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--white);
+      margin-bottom: 4px;
+    }
+    .cam-brand {
+      font-size: 14px;
+      color: rgba(255,255,255,.45);
+      margin-bottom: 24px;
+    }
+
+    /* Fake camera lens visual */
+    .cam-visual {
+      background: var(--black);
+      border-radius: 12px;
+      height: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.06);
+    }
+
+    .cam-lens {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%,
+        #4a4a6a 0%,
+        #1a1a2e 40%,
+        #0a0a15 70%,
+        #000 100%);
+      box-shadow:
+        0 0 0 12px rgba(255,203,0,.08),
+        0 0 0 24px rgba(255,203,0,.04),
+        inset 0 2px 8px rgba(255,255,255,.15);
+      position: relative;
+    }
+    .cam-lens::after {
+      content: '';
+      position: absolute;
+      top: 22%;
+      left: 22%;
+      width: 20px;
+      height: 20px;
+      background: rgba(255,255,255,.25);
+      border-radius: 50%;
+      filter: blur(4px);
+    }
+
+    .cam-status {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0,200,80,.15);
+      border: 1px solid rgba(0,200,80,.3);
+      padding: 4px 10px;
+      border-radius: 100px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #00c850;
+    }
+    .dot-live {
+      width: 7px;
+      height: 7px;
+      background: #00c850;
+      border-radius: 50%;
+      animation: pulse 1.4s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: .4; transform: scale(.7); }
+    }
+
+    .cam-specs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .spec-chip {
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .spec-chip-label {
+      font-size: 10px;
+      color: rgba(255,255,255,.4);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+    .spec-chip-value {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--white);
+      margin-top: 2px;
+    }
+
+    /* ===========================
+       STRIP / MARQUEE
+    =========================== */
+    .strip {
+      background: var(--yellow);
+      padding: 14px 0;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .strip-inner {
+      display: inline-flex;
+      gap: 48px;
+      animation: marquee 24s linear infinite;
+    }
+
+    .strip-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--black);
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* ===========================
+       PROBLEM
+    =========================== */
+    #problema {
+      background: var(--light);
+      padding: 100px 0;
+    }
+
+    .problem-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+
+    .problem-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .problem-card {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 20px;
+      border-left: 4px solid #FF3B3B;
+      box-shadow: 0 2px 12px rgba(0,0,0,.06);
+    }
+
+    .problem-icon {
+      font-size: 28px;
+      flex-shrink: 0;
+    }
+
+    .problem-card-title {
+      font-weight: 700;
+      font-size: 15px;
+      margin-bottom: 4px;
+    }
+
+    .problem-card-desc {
+      font-size: 14px;
+      color: var(--mid);
+      line-height: 1.5;
+    }
+
+    .cost-highlight {
+      background: var(--black);
+      color: var(--white);
+      border-radius: var(--radius);
+      padding: 32px;
+      margin-top: 24px;
+      text-align: center;
+    }
+    .cost-highlight-number {
+      font-size: 52px;
+      font-weight: 900;
+      color: var(--yellow);
+      line-height: 1;
+    }
+    .cost-highlight-label {
+      font-size: 14px;
+      color: rgba(255,255,255,.65);
+      margin-top: 8px;
+    }
+
+    /* ===========================
+       SOLUTION
+    =========================== */
+    #solucao {
+      background: var(--black);
+      padding: 100px 0;
+    }
+
+    .solution-header {
+      text-align: center;
+      margin-bottom: 64px;
+    }
+
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .pillar-card {
+      background: var(--dark);
+      border: 1px solid rgba(255,203,0,.15);
+      border-radius: 16px;
+      padding: 32px 28px;
+      transition: border-color .2s, transform .2s;
+    }
+
+    .pillar-card:hover {
+      border-color: var(--yellow);
+      transform: translateY(-4px);
+    }
+
+    .pillar-icon {
+      width: 52px;
+      height: 52px;
+      background: rgba(255,203,0,.12);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      margin-bottom: 20px;
+    }
+
+    .pillar-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--white);
+      margin-bottom: 12px;
+    }
+
+    .pillar-desc {
+      font-size: 14px;
+      color: rgba(255,255,255,.6);
+      line-height: 1.7;
+    }
+
+    .pillar-features {
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pillar-feature {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: rgba(255,255,255,.75);
+    }
+
+    .check {
+      width: 18px;
+      height: 18px;
+      background: var(--yellow);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: var(--black);
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    /* ===========================
+       CAMERA DETAILS
+    =========================== */
+    #camera {
+      background: var(--white);
+      padding: 100px 0;
+    }
+
+    .camera-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+
+    .features-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      margin-top: 36px;
+    }
+
+    .feature-row {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+
+    .feature-num {
+      width: 36px;
+      height: 36px;
+      background: var(--yellow);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 16px;
+      color: var(--black);
+      flex-shrink: 0;
+    }
+
+    .feature-content {}
+    .feature-title {
+      font-weight: 700;
+      font-size: 15px;
+      margin-bottom: 4px;
+    }
+    .feature-desc {
+      font-size: 14px;
+      color: var(--mid);
+      line-height: 1.5;
+    }
+
+    /* Cam detail card */
+    .cam-detail-card {
+      background: var(--black);
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .cam-detail-header {
+      background: var(--yellow);
+      padding: 20px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .cam-detail-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--black);
+    }
+
+    .cam-detail-body {
+      padding: 28px;
+    }
+
+    .cam-lens-big {
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%,
+        #5a5a8a 0%,
+        #2a2a4e 35%,
+        #0f0f25 65%,
+        #000 100%);
+      box-shadow:
+        0 0 0 16px rgba(255,203,0,.06),
+        0 0 0 32px rgba(255,203,0,.03),
+        0 0 60px rgba(255,203,0,.15),
+        inset 0 3px 12px rgba(255,255,255,.2);
+      margin: 0 auto 28px;
+      position: relative;
+    }
+    .cam-lens-big::after {
+      content: '';
+      position: absolute;
+      top: 20%;
+      left: 20%;
+      width: 36px;
+      height: 36px;
+      background: rgba(255,255,255,.2);
+      border-radius: 50%;
+      filter: blur(6px);
+    }
+
+    .cam-spec-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .cam-spec-item {
+      background: rgba(255,255,255,.05);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .cam-spec-key {
+      font-size: 11px;
+      color: rgba(255,255,255,.4);
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      margin-bottom: 4px;
+    }
+
+    .cam-spec-val {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--white);
+    }
+
+    /* ===========================
+       ADAS
+    =========================== */
+    #adas {
+      background: var(--black);
+      padding: 100px 0;
+    }
+
+    .adas-header {
+      text-align: center;
+      margin-bottom: 64px;
+    }
+
+    .adas-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-bottom: 48px;
+    }
+
+    .adas-card {
+      background: var(--dark);
+      border-radius: 14px;
+      padding: 28px 24px;
+      border-top: 3px solid var(--yellow);
+      transition: transform .2s;
+    }
+    .adas-card:hover { transform: translateY(-4px); }
+
+    .adas-icon {
+      font-size: 36px;
+      margin-bottom: 16px;
+    }
+
+    .adas-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--white);
+      margin-bottom: 10px;
+    }
+
+    .adas-desc {
+      font-size: 14px;
+      color: rgba(255,255,255,.6);
+      line-height: 1.6;
+    }
+
+    .adas-banner {
+      background: var(--yellow);
+      border-radius: 16px;
+      padding: 36px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .adas-banner-text {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--black);
+      max-width: 540px;
+      line-height: 1.3;
+    }
+
+    /* ===========================
+       CAN BUS
+    =========================== */
+    #can {
+      background: var(--light);
+      padding: 100px 0;
+    }
+
+    .can-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+
+    .can-visual {
+      background: var(--black);
+      border-radius: 20px;
+      padding: 32px;
+    }
+
+    .can-visual-title {
+      color: var(--yellow);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+
+    .can-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .can-metric {
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,203,0,.12);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .can-metric-label {
+      font-size: 11px;
+      color: rgba(255,255,255,.4);
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      margin-bottom: 6px;
+    }
+
+    .can-metric-value {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--yellow);
+      line-height: 1;
+    }
+
+    .can-metric-unit {
+      font-size: 12px;
+      color: rgba(255,255,255,.5);
+      margin-top: 2px;
+    }
+
+    .can-flow {
+      margin-top: 20px;
+      background: rgba(255,203,0,.06);
+      border: 1px solid rgba(255,203,0,.15);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .can-flow-title {
+      font-size: 12px;
+      color: var(--yellow);
+      font-weight: 600;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .can-flow-step {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: rgba(255,255,255,.7);
+      padding: 4px 0;
+    }
+
+    .can-arrow {
+      color: var(--yellow);
+      font-weight: 900;
+    }
+
+    .can-benefits {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 32px;
+    }
+
+    .can-benefit {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .can-benefit-icon {
+      width: 40px;
+      height: 40px;
+      background: var(--yellow);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .can-benefit-title {
+      font-weight: 700;
+      font-size: 15px;
+      margin-bottom: 2px;
+    }
+
+    .can-benefit-desc {
+      font-size: 13px;
+      color: var(--mid);
+    }
+
+    /* ===========================
+       ROI / INCENTIVE
+    =========================== */
+    #roi {
+      background: var(--black);
+      padding: 100px 0;
+    }
+
+    .roi-header {
+      text-align: center;
+      margin-bottom: 64px;
+    }
+
+    .roi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      margin-bottom: 48px;
+    }
+
+    .roi-card {
+      border-radius: 20px;
+      padding: 40px;
+      text-align: center;
+    }
+
+    .roi-card.before {
+      background: rgba(255,59,59,.08);
+      border: 2px solid rgba(255,59,59,.25);
+    }
+
+    .roi-card.after {
+      background: rgba(255,203,0,.08);
+      border: 2px solid rgba(255,203,0,.35);
+    }
+
+    .roi-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .roi-label.red  { color: #FF3B3B; }
+    .roi-label.gold { color: var(--yellow); }
+
+    .roi-value {
+      font-size: 56px;
+      font-weight: 900;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .roi-value.red  { color: #FF3B3B; }
+    .roi-value.gold { color: var(--yellow); }
+
+    .roi-desc {
+      font-size: 15px;
+      color: rgba(255,255,255,.6);
+      line-height: 1.5;
+    }
+
+    .roi-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      color: var(--yellow);
+      font-weight: 900;
+    }
+
+    .incentive-box {
+      background: var(--yellow);
+      border-radius: 20px;
+      padding: 48px;
+      text-align: center;
+    }
+
+    .incentive-emoji { font-size: 48px; margin-bottom: 16px; }
+
+    .incentive-headline {
+      font-size: clamp(22px, 3.5vw, 36px);
+      font-weight: 900;
+      color: var(--black);
+      line-height: 1.2;
+      margin-bottom: 16px;
+    }
+
+    .incentive-sub {
+      font-size: 17px;
+      color: rgba(0,0,0,.65);
+      max-width: 600px;
+      margin: 0 auto 32px;
+      line-height: 1.6;
+    }
+
+    .incentive-numbers {
+      display: flex;
+      justify-content: center;
+      gap: 48px;
+      margin-bottom: 36px;
+      flex-wrap: wrap;
+    }
+
+    .inc-num { text-align: center; }
+
+    .inc-num-value {
+      font-size: 48px;
+      font-weight: 900;
+      color: var(--black);
+      line-height: 1;
+    }
+
+    .inc-num-label {
+      font-size: 14px;
+      color: rgba(0,0,0,.6);
+      margin-top: 4px;
+    }
+
+    .inc-separator {
+      font-size: 32px;
+      font-weight: 900;
+      color: rgba(0,0,0,.3);
+      align-self: center;
+    }
+
+    /* ===========================
+       TIMELINE
+    =========================== */
+    #implantacao {
+      background: var(--white);
+      padding: 100px 0;
+    }
+
+    .timeline-header {
+      text-align: center;
+      margin-bottom: 64px;
+    }
+
+    .phases {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      position: relative;
+    }
+
+    .phases::before {
+      content: '';
+      position: absolute;
+      left: 28px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--yellow);
+    }
+
+    .phase {
+      display: flex;
+      gap: 28px;
+      padding-bottom: 40px;
+      position: relative;
+    }
+
+    .phase-num {
+      width: 56px;
+      height: 56px;
+      background: var(--yellow);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 20px;
+      color: var(--black);
+      flex-shrink: 0;
+      z-index: 1;
+      box-shadow: 0 0 0 6px var(--white);
+    }
+
+    .phase-content {
+      flex: 1;
+      padding-top: 8px;
+    }
+
+    .phase-period {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--yellow-d);
+      margin-bottom: 4px;
+    }
+
+    .phase-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .phase-items {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .phase-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--mid);
+    }
+
+    /* ===========================
+       BENEFITS TABLE
+    =========================== */
+    #beneficios {
+      background: var(--light);
+      padding: 100px 0;
+    }
+
+    .benefits-header {
+      text-align: center;
+      margin-bottom: 64px;
+    }
+
+    .benefits-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+
+    .benefit-card {
+      background: var(--white);
+      border-radius: 14px;
+      padding: 28px 22px;
+      box-shadow: 0 2px 16px rgba(0,0,0,.06);
+      transition: transform .2s, box-shadow .2s;
+      border-bottom: 3px solid var(--yellow);
+    }
+
+    .benefit-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 32px rgba(0,0,0,.1);
+    }
+
+    .benefit-icon { font-size: 32px; margin-bottom: 14px; }
+    .benefit-title { font-size: 16px; font-weight: 800; margin-bottom: 8px; }
+    .benefit-desc { font-size: 13px; color: var(--mid); line-height: 1.5; }
+
+    /* ===========================
+       CTA SECTION
+    =========================== */
+    #cta {
+      background: var(--yellow);
+      padding: 100px 0;
+    }
+
+    .cta-inner {
+      text-align: center;
+    }
+
+    .cta-title {
+      font-size: clamp(32px, 5vw, 54px);
+      font-weight: 900;
+      color: var(--black);
+      line-height: 1.1;
+      margin-bottom: 20px;
+    }
+
+    .cta-sub {
+      font-size: 18px;
+      color: rgba(0,0,0,.65);
+      max-width: 580px;
+      margin: 0 auto 40px;
+      line-height: 1.6;
+    }
+
+    .cta-actions {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-whatsapp {
+      background: #25D366;
+      color: var(--white);
+      font-size: 17px;
+      padding: 18px 40px;
+    }
+    .btn-whatsapp:hover { background: #1ebe5a; box-shadow: 0 8px 24px rgba(37,211,102,.35); }
+
+    .cta-trust {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+      margin-top: 48px;
+      flex-wrap: wrap;
+    }
+
+    .trust-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: rgba(0,0,0,.65);
+    }
+
+    /* ===========================
+       FOOTER
+    =========================== */
+    footer {
+      background: var(--black);
+      padding: 48px 0 32px;
+    }
+
+    .footer-inner {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 48px;
+      margin-bottom: 40px;
+    }
+
+    .footer-brand-name {
+      color: var(--white);
+      font-size: 20px;
+      font-weight: 900;
+      margin-bottom: 12px;
+    }
+    .footer-brand-name span { color: var(--yellow); }
+
+    .footer-desc {
+      font-size: 14px;
+      color: rgba(255,255,255,.45);
+      line-height: 1.7;
+      max-width: 300px;
+    }
+
+    .footer-col-title {
+      color: var(--yellow);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .footer-link {
+      font-size: 14px;
+      color: rgba(255,255,255,.55);
+      transition: color .15s;
+    }
+    .footer-link:hover { color: var(--yellow); }
+
+    .footer-contact-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: rgba(255,255,255,.65);
+      margin-bottom: 10px;
+    }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,.08);
+      padding-top: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .footer-copy {
+      font-size: 13px;
+      color: rgba(255,255,255,.3);
+    }
+
+    /* ===========================
+       RESPONSIVE
+    =========================== */
+    @media (max-width: 900px) {
+      .hero-grid,
+      .problem-grid,
+      .camera-grid,
+      .can-grid,
+      .roi-grid { grid-template-columns: 1fr; gap: 40px; }
+
+      .pillars-grid,
+      .adas-grid,
+      .benefits-grid { grid-template-columns: 1fr 1fr; }
+
+      .hero-visual { order: -1; }
+
+      .footer-inner { grid-template-columns: 1fr; gap: 32px; }
+
+      .adas-banner { flex-direction: column; text-align: center; }
+
+      .incentive-numbers { gap: 24px; }
+
+      .roi-divider { display: none; }
+    }
+
+    @media (max-width: 600px) {
+      .pillars-grid,
+      .adas-grid,
+      .benefits-grid { grid-template-columns: 1fr; }
+
+      .cam-specs,
+      .cam-spec-grid,
+      .can-metrics { grid-template-columns: 1fr 1fr; }
+
+      .hero-stats { flex-wrap: wrap; gap: 20px; }
+
+      .phases::before { left: 20px; }
+      .phase-num { width: 40px; height: 40px; font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================
+       NAV
+  ======================== -->
+  <nav>
+    <div class="container nav-inner">
+      <a href="#" class="nav-logo">
+        <div class="nav-logo-mark">4x</div>
+        <div class="nav-logo-text">4x4 <span>Rastreamento</span><br/>Telemetria Avançada</div>
+      </a>
+      <a href="https://wa.me/5527996461689?text=Quero%20saber%20mais%20sobre%20a%20Telemetria%20Avan%C3%A7ada%20com%20G40PRO"
+         target="_blank" class="btn btn-yellow nav-cta">
+        Falar com Especialista
+      </a>
+    </div>
+  </nav>
+
+  <!-- ========================
+       HERO
+  ======================== -->
+  <section id="hero">
+    <div class="container">
+      <div class="hero-grid">
+        <!-- LEFT -->
+        <div>
+          <div class="hero-eyebrow">
+            <span class="badge">&#x1F3AF; Novidade</span>
+            <span style="font-size:13px;color:rgba(255,255,255,.5)">Câmera G40PRO + ADAS + Rede CAN</span>
+          </div>
+          <h1 class="hero-title">
+            Transforme seu caminhão numa<br/>
+            <em>máquina de<br/>cortar custos</em>
+          </h1>
+          <p class="hero-sub">
+            A solução completa de rastreamento com videomonitoramento, inteligência ADAS
+            e leitura da rede CAN que entrega controle total da frota — e ainda
+            faz o seu motorista querer entregar mais.
+          </p>
+          <div class="hero-actions">
+            <a href="https://wa.me/5527996461689?text=Quero%20saber%20mais%20sobre%20a%20Telemetria%20Avan%C3%A7ada%20com%20G40PRO"
+               target="_blank" class="btn btn-yellow" style="font-size:17px;padding:18px 36px;">
+              &#x1F4F2; Quero uma demonstração
+            </a>
+            <a href="#solucao" class="btn btn-outline">Ver como funciona</a>
+          </div>
+          <div class="hero-stats">
+            <div class="stat-item">
+              <div class="stat-number">R$9k</div>
+              <div class="stat-label">em recursos recuperados<br/>por veículo/mês</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-number">-35%</div>
+              <div class="stat-label">consumo de<br/>combustível</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-number">100%</div>
+              <div class="stat-label">visibilidade da<br/>operação em tempo real</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT – Camera card -->
+        <div class="hero-visual">
+          <div class="camera-card">
+            <div class="cam-label">&#x1F4F7; Videomonitoramento Embarcado</div>
+            <div class="cam-name">G40PRO</div>
+            <div class="cam-brand">Hikvision — Câmera de Segurança Veicular</div>
+            <div class="cam-visual">
+              <div class="cam-status"><span class="dot-live"></span> AO VIVO</div>
+              <div class="cam-lens"></div>
+            </div>
+            <div class="cam-specs">
+              <div class="spec-chip">
+                <div class="spec-chip-label">Resolução</div>
+                <div class="spec-chip-value">4 MP Full HD</div>
+              </div>
+              <div class="spec-chip">
+                <div class="spec-chip-label">Visão Noturna</div>
+                <div class="spec-chip-value">Infravermelho</div>
+              </div>
+              <div class="spec-chip">
+                <div class="spec-chip-label">IA Embarcada</div>
+                <div class="spec-chip-value">ADAS + DMS</div>
+              </div>
+              <div class="spec-chip">
+                <div class="spec-chip-label">Integração</div>
+                <div class="spec-chip-value">Rede CAN J1939</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================
+       STRIP
+  ======================== -->
+  <div class="strip">
+    <div class="strip-inner">
+      <span class="strip-item">&#x1F4F7; Videomonitoramento 24h</span>
+      <span class="strip-item">&#x26A1; Leitura Rede CAN</span>
+      <span class="strip-item">&#x1F6E3;&#xFE0F; Sistema ADAS</span>
+      <span class="strip-item">&#x1F4B0; Corte de Custos Real</span>
+      <span class="strip-item">&#x1F4F1; App do Motorista</span>
+      <span class="strip-item">&#x1F4C8; Integração ERP/TMS/WMS</span>
+      <span class="strip-item">&#x1F6E1;&#xFE0F; Hikvision G40PRO</span>
+      <span class="strip-item">&#x1F4F7; Videomonitoramento 24h</span>
+      <span class="strip-item">&#x26A1; Leitura Rede CAN</span>
+      <span class="strip-item">&#x1F6E3;&#xFE0F; Sistema ADAS</span>
+      <span class="strip-item">&#x1F4B0; Corte de Custos Real</span>
+      <span class="strip-item">&#x1F4F1; App do Motorista</span>
+      <span class="strip-item">&#x1F4C8; Integração ERP/TMS/WMS</span>
+      <span class="strip-item">&#x1F6E1;&#xFE0F; Hikvision G40PRO</span>
+    </div>
+  </div>
+
+  <!-- ========================
+       PROBLEMA
+  ======================== -->
+  <section id="problema">
+    <div class="container">
+      <div class="problem-grid">
+        <div>
+          <div class="section-label">O Problema</div>
+          <h2 class="section-title">Quanto a sua frota perde<br/>sem controle real?</h2>
+          <p class="section-sub">
+            Cada caminhão sem monitoramento inteligente é um buraco financeiro.
+            E a maioria das empresas nem sabe o tamanho do rombo.
+          </p>
+          <div class="cost-highlight">
+            <div class="cost-highlight-number">R$ 15.000+</div>
+            <div class="cost-highlight-label">
+              É o custo médio mensal por veículo descontrolado<br/>
+              (combustível desperdiçado, multas, manutenção, desvios e devoluções)
+            </div>
+          </div>
+        </div>
+        <div class="problem-cards">
+          <div class="problem-card">
+            <div class="problem-icon">&#x26FD;</div>
+            <div>
+              <div class="problem-card-title">Combustível desperdiçado sem controle</div>
+              <div class="problem-card-desc">
+                Motor em marcha lenta, aceleração agressiva e rotas não otimizadas aumentam
+                até 40% o consumo de diesel.
+              </div>
+            </div>
+          </div>
+          <div class="problem-card">
+            <div class="problem-icon">&#x1F6A8;</div>
+            <div>
+              <div class="problem-card-title">Acidentes e multas que poderiam ser evitados</div>
+              <div class="problem-card-desc">
+                Sem alertas de fadiga, desvio de faixa e excesso de velocidade,
+                sua frota é um risco constante.
+              </div>
+            </div>
+          </div>
+          <div class="problem-card">
+            <div class="problem-icon">&#x1F4E6;</div>
+            <div>
+              <div class="problem-card-title">Entregas imprecisas e devoluções</div>
+              <div class="problem-card-desc">
+                Sem validação georreferenciada e prova de entrega digital,
+                cada divergência vira prejuízo direto.
+              </div>
+            </div>
+          </div>
+          <div class="problem-card">
+            <div class="problem-icon">&#x1F4CA;</div>
+            <div>
+              <div class="problem-card-title">Dados que nunca chegam ao gestor</div>
+              <div class="problem-card-desc">
+                Sem integração CAN + ERP + TMS, cada decisão é baseada em chute —
+                não em dado real do veículo.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================
+       SOLUÇÃO
+  ======================== -->
+  <section id="solucao">
+    <div class="container">
+      <div class="solution-header">
+        <div class="section-label">A Solução</div>
+        <h2 class="section-title white">3 pilares que transformam sua operação</h2>
+        <p class="section-sub white" style="margin:16px auto 0;">
+          Um ecossistema integrado de hardware, software e inteligência que trabalha junto
+          para devolver dinheiro real ao seu bolso.
+        </p>
+      </div>
+
+      <div class="pillars-grid">
+        <!-- Pillar 1 -->
+        <div class="pillar-card">
+          <div class="pillar-icon">&#x1F4F9;</div>
+          <div class="pillar-title">Videomonitoramento<br/>Hikvision G40PRO</div>
+          <div class="pillar-desc">
+            Câmera embarcada com visão 4MP, infravermelho e IA para
+            monitoramento completo dentro e fora do veículo, 24 horas.
+          </div>
+          <div class="pillar-features">
+            <div class="pillar-feature"><span class="check">✓</span> Gravação contínua em alta resolução</div>
+            <div class="pillar-feature"><span class="check">✓</span> Câmera interna (DMS) para o motorista</div>
+            <div class="pillar-feature"><span class="check">✓</span> Câmera frontal (ADAS) para a via</div>
+            <div class="pillar-feature"><span class="check">✓</span> Acesso remoto em tempo real</div>
+            <div class="pillar-feature"><span class="check">✓</span> Gravação com gatilho de evento</div>
+          </div>
+        </div>
+
+        <!-- Pillar 2 -->
+        <div class="pillar-card">
+          <div class="pillar-icon">&#x1F6E3;&#xFE0F;</div>
+          <div class="pillar-title">Sistema ADAS<br/>Controle de Rodovias</div>
+          <div class="pillar-desc">
+            Inteligência artificial que monitora a via em tempo real e alerta o motorista
+            antes que acidentes aconteçam.
+          </div>
+          <div class="pillar-features">
+            <div class="pillar-feature"><span class="check">✓</span> Alerta de desvio de faixa (LDW)</div>
+            <div class="pillar-feature"><span class="check">✓</span> Aviso de colisão frontal (FCW)</div>
+            <div class="pillar-feature"><span class="check">✓</span> Detecção de fadiga e sonolência</div>
+            <div class="pillar-feature"><span class="check">✓</span> Alerta de distância segura</div>
+            <div class="pillar-feature"><span class="check">✓</span> Reconhecimento de sinalização</div>
+          </div>
+        </div>
+
+        <!-- Pillar 3 -->
+        <div class="pillar-card">
+          <div class="pillar-icon">&#x26A1;</div>
+          <div class="pillar-title">Leitura Rede CAN<br/>Telemetria Real</div>
+          <div class="pillar-desc">
+            Conectamos diretamente à rede J1939 do caminhão para extrair dados
+            reais da central — não estimativas.
+          </div>
+          <div class="pillar-features">
+            <div class="pillar-feature"><span class="check">✓</span> RPM, velocidade e consumo real</div>
+            <div class="pillar-feature"><span class="check">✓</span> Odômetro extraído da central</div>
+            <div class="pillar-feature"><span class="check">✓</span> Status de ignição e ralenti</div>
+            <div class="pillar-feature"><span class="check">✓</span> Integração com ERP/TMS/WMS</div>
+            <div class="pillar-feature"><span class="check">✓</span> Envio para acerto de contas</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================
+       CAMERA
+  ======================== -->
+  <section id="camera">
+    <div class="container">
+      <div class="camera-grid">
+        <!-- LEFT -->
+        <div>
+          <div class="section-label">Hikvision G40PRO</div>
+          <h2 class="section-title">A câmera que vê<br/>tudo o que acontece</h2>
+          <p class="section-sub">
+            Projetada para o ambiente embarcado, a G40PRO monitora simultaneamente
+            o comportamento do motorista e a via — em 4K, de dia e de noite.
+          </p>
+          <div class="features-list">
+            <div class="feature-row">
+              <div class="feature-num">1</div>
+              <div class="feature-content">
+                <div class="feature-title">DMS — Driver Monitoring System</div>
+                <div class="feature-desc">
+                  A câmera interna detecta sonolência, distração, uso de celular e ausência de cinto.
+                  Alertas em tempo real direto no painel do gestor.
+                </div>
+              </div>
+            </div>
+            <div class="feature-row">
+              <div class="feature-num">2</div>
+              <div class="feature-content">
+                <div class="feature-title">Visão Noturna Infravermelho</div>
+                <div class="feature-desc">
+                  Imagem nítida mesmo em ambientes escuros — ideal para entregas
+                  madrugada e rodovias sem iluminação.
+                </div>
+              </div>
+            </div>
+            <div class="feature-row">
+              <div class="feature-num">3</div>
+              <div class="feature-content">
+                <div class="feature-title">Gravação com Prova de Entrega</div>
+                <div class="feature-desc">
+                  Cada parada no cliente é registrada em vídeo e geolocalização.
+                  Elimina disputas e comprova a entrega digitalmente.
+                </div>
+              </div>
+            </div>
+            <div class="feature-row">
+              <div class="feature-num">4</div>
+              <div class="feature-content">
+                <div class="feature-title">Acesso Remoto via Plataforma</div>
+                <div class="feature-desc">
+                  Assista ao vídeo ao vivo ou grave clipes por evento direto pelo app —
+                  de qualquer lugar do mundo.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT -->
+        <div>
+          <div class="cam-detail-card">
+            <div class="cam-detail-header">
+              <div class="cam-detail-title">Hikvision G40PRO</div>
+              <span class="badge">Homologada</span>
+            </div>
+            <div class="cam-detail-body">
+              <div class="cam-lens-big"></div>
+              <div class="cam-spec-grid">
+                <div class="cam-spec-item">
+                  <div class="cam-spec-key">Resolução</div>
+                  <div class="cam-spec-val">4 Megapixels</div>
+                </div>
+                <div class="cam-spec-item">
+                  <div class="cam-spec-key">Canais</div>
+                  <div class="cam-spec-val">DMS + ADAS</div>
+                </div>
+                <div class="cam-spec-item">
+                  <div class="cam-spec-key">Visão noturna</div>
+                  <div class="cam-spec-val">IR Infravermelho</div>
+                </div>
+                <div class="cam-spec-item">
+                  <div class="cam-spec-key">Armazenamento</div>
+                  <div class="cam-spec-val">SD Card + Nuvem</div>
+                </div>
+                <div class="cam-spec-item">
+                  <div class="cam-spec-key">Conectividade</div>
+                  <div class="cam-spec-val">4G / Wi-Fi</div>
+                </div>
+                <div class="cam-spec-item">
+                  <div class="cam-spec-key">Integração CAN</div>
+                  <div class="cam-spec-val">J1939 / OBD2</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================
+       ADAS
+  ======================== -->
+  <section id="adas">
+    <div class="container">
+      <div class="adas-header">
+        <div class="section-label">ADAS — Advanced Driver Assistance Systems</div>
+        <h2 class="section-title white">Proteção inteligente<br/>em cada quilômetro rodado</h2>
+        <p class="section-sub white" style="margin:16px auto 0;">
+          O sistema ADAS transforma a câmera em um copiloto virtual que previne acidentes,
+          protege o patrimônio e reduz drasticamente o risco operacional.
+        </p>
+      </div>
+
+      <div class="adas-grid">
+        <div class="adas-card">
+          <div class="adas-icon">&#x1F6A8;</div>
+          <div class="adas-title">Alerta de Colisão Frontal (FCW)</div>
+          <div class="adas-desc">
+            Detecta veículos à frente e calcula a distância segura em tempo real.
+            Alerta sonoro e visual antes que o impacto aconteça.
+          </div>
+        </div>
+        <div class="adas-card">
+          <div class="adas-icon">&#x1F6E3;&#xFE0F;</div>
+          <div class="adas-title">Desvio de Faixa (LDW)</div>
+          <div class="adas-desc">
+            Monitora as marcações da pista e alerta quando o veículo ultrapassa
+            sem sinalização — prevenindo saídas de pista.
+          </div>
+        </div>
+        <div class="adas-card">
+          <div class="adas-icon">&#x1F4A4;</div>
+          <div class="adas-title">Fadiga e Sonolência (DMS)</div>
+          <div class="adas-desc">
+            Analisa os movimentos dos olhos e cabeça do motorista.
+            Alerta imediato ao detectar cochilo ou microsono ao volante.
+          </div>
+        </div>
+        <div class="adas-card">
+          <div class="adas-icon">&#x1F4F5;</div>
+          <div class="adas-title">Uso de Celular ao Volante</div>
+          <div class="adas-desc">
+            IA identifica quando o motorista usa o celular enquanto dirige
+            e registra o evento automaticamente com imagem.
+          </div>
+        </div>
+        <div class="adas-card">
+          <div class="adas-icon">&#x1F6A5;</div>
+          <div class="adas-title">Reconhecimento de Sinalização</div>
+          <div class="adas-desc">
+            Leitura automática de placas de velocidade máxima e sinais de trânsito
+            para alertas de conformidade na rota.
+          </div>
+        </div>
+        <div class="adas-card">
+          <div class="adas-icon">&#x1F50D;</div>
+          <div class="adas-title">Score de Condução</div>
+          <div class="adas-desc">
+            Cada evento é pontuado e forma o Score do motorista.
+            Relatórios automáticos para gestão e programa de incentivos.
+          </div>
+        </div>
+      </div>
+
+      <div class="adas-banner">
+        <div class="adas-banner-text">
+          &#x1F4A1; Cada evento ADAS evitado representa em média
+          R$ 12.000 de custo em acidente que simplesmente não aconteceu.
+        </div>
+        <a href="https://wa.me/5527996461689?text=Quero%20saber%20mais%20sobre%20o%20ADAS"
+           target="_blank" class="btn btn-dark" style="white-space:nowrap;flex-shrink:0;">
+          Calcular minha economia
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================
+       CAN BUS
+  ======================== -->
+  <section id="can">
+    <div class="container">
+      <div class="can-grid">
+        <!-- LEFT – visual -->
+        <div class="can-visual">
+          <div class="can-visual-title">&#x26A1; Dados em Tempo Real — Rede CAN</div>
+          <div class="can-metrics">
+            <div class="can-metric">
+              <div class="can-metric-label">RPM do Motor</div>
+              <div class="can-metric-value">1.380</div>
+              <div class="can-metric-unit">rotações/min</div>
+            </div>
+            <div class="can-metric">
+              <div class="can-metric-label">Velocidade</div>
+              <div class="can-metric-value">74</div>
+              <div class="can-metric-unit">km/h</div>
+            </div>
+            <div class="can-metric">
+              <div class="can-metric-label">Consumo</div>
+              <div class="can-metric-value">2.8</div>
+              <div class="can-metric-unit">km/litro</div>
+            </div>
+            <div class="can-metric">
+              <div class="can-metric-label">Odômetro</div>
+              <div class="can-metric-value">184.632</div>
+              <div class="can-metric-unit">km — central do veículo</div>
+            </div>
+          </div>
+
+          <div class="can-flow">
+            <div class="can-flow-title">&#x1F504; Fluxo de Integração</div>
+            <div class="can-flow-step">
+              <span style="color:var(--yellow);font-weight:700">Rede CAN</span>
+              <span class="can-arrow">→</span>
+              <span>Telemetria</span>
+              <span class="can-arrow">→</span>
+              <span>TMS</span>
+            </div>
+            <div class="can-flow-step">
+              <span style="color:var(--yellow);font-weight:700">TMS</span>
+              <span class="can-arrow">→</span>
+              <span>WMS onBlox</span>
+              <span class="can-arrow">→</span>
+              <span>WinThor ERP</span>
+            </div>
+            <div class="can-flow-step">
+              <span style="color:var(--yellow);font-weight:700">ERP</span>
+              <span class="can-arrow">→</span>
+              <span>Acerto de Contas</span>
+              <span class="can-arrow">→</span>
+              <span>Financeiro</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT -->
+        <div>
+          <div class="section-label">Leitura Rede CAN</div>
+          <h2 class="section-title">Dados reais da<br/>central do caminhão</h2>
+          <p class="section-sub">
+            Chega de estimativas. Conectamos diretamente à rede J1939 do veículo para
+            extrair dados reais e integrar com seu ERP, TMS e WMS.
+          </p>
+          <div class="can-benefits">
+            <div class="can-benefit">
+              <div class="can-benefit-icon">&#x26FD;</div>
+              <div>
+                <div class="can-benefit-title">Controle Real de Combustível</div>
+                <div class="can-benefit-desc">
+                  Consumo extraído da ECU — cruzado com abastecimentos para detectar
+                  desvios e fraudes com precisão cirúrgica.
+                </div>
+              </div>
+            </div>
+            <div class="can-benefit">
+              <div class="can-benefit-icon">&#x1F527;</div>
+              <div>
+                <div class="can-benefit-title">Manutenção Preditiva</div>
+                <div class="can-benefit-desc">
+                  Odômetro e horas de motor reais para agendar manutenção no momento certo —
+                  antes da quebra, não depois.
+                </div>
+              </div>
+            </div>
+            <div class="can-benefit">
+              <div class="can-benefit-icon">&#x1F4B0;</div>
+              <div>
+                <div class="can-benefit-title">Custo de Rota Real</div>
+                <div class="can-benefit-desc">
+                  TMS calcula o custo exato de cada viagem com dados reais do veículo —
+                  não tabela estimada — para acerto financeiro preciso.
+                </div>
+              </div>
+            </div>
+            <div class="can-benefit">
+              <div class="can-benefit-icon">&#x1F4CA;</div>
+              <div>
+                <div class="can-benefit-title">Integração ERP/WMS/TMS</div>
+                <div class="can-benefit-desc">
+                  Dados fluem automaticamente para o WinThor, onBlox e roteirizador —
+                  eliminando digitação manual e erros de processo.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================
+       ROI & INCENTIVO
+  ======================== -->
+  <section id="roi">
+    <div class="container">
+      <div class="roi-header">
+        <div class="section-label">Retorno sobre Investimento</div>
+        <h2 class="section-title white">Os números que vão<br/>mudar sua decisão</h2>
+        <p class="section-sub white" style="margin:16px auto 0;">
+          A pergunta não é se vale o investimento. É quanto tempo você pode continuar
+          sem ele.
+        </p>
+      </div>
+
+      <div class="roi-grid">
+        <div class="roi-card before">
+          <div class="roi-label red">&#x274C; Sem o sistema</div>
+          <div class="roi-value red">-R$15k</div>
+          <div class="roi-desc">
+            por caminhão/mês em perdas não visíveis:<br/>
+            combustível desperdiçado, manutenção corretiva,
+            acidentes, multas e devoluções.
+          </div>
+        </div>
+
+        <div class="roi-card after">
+          <div class="roi-label gold">&#x2705; Com o sistema</div>
+          <div class="roi-value gold">+R$9k</div>
+          <div class="roi-desc">
+            por caminhão/mês em recursos recuperados:<br/>
+            combustível, manutenção evitada, sinistros zerados
+            e entregas sem devolução.
+          </div>
+        </div>
+      </div>
+
+      <!-- Incentive box -->
+      <div class="incentive-box">
+        <div class="incentive-emoji">&#x1F4B8;</div>
+        <h3 class="incentive-headline">
+          E se você pagasse<br/>R$ 1.000 a mais para o seu motorista<br/>e recuperasse R$ 9.000?
+        </h3>
+        <p class="incentive-sub">
+          Nosso programa de <strong>remuneração por desempenho</strong> usa os dados do ADAS e da Rede CAN
+          para criar um Score de condução. Motoristas que economizam combustível, evitam eventos
+          de risco e entregam no prazo ganham um bônus mensal real.
+          O resultado? Redução de custo que mais do que compensa o incentivo.
+        </p>
+        <div class="incentive-numbers">
+          <div class="inc-num">
+            <div class="inc-num-value">+R$1.000</div>
+            <div class="inc-num-label">Bônus para o motorista</div>
+          </div>
+          <div class="inc-separator">=</div>
+          <div class="inc-num">
+            <div class="inc-num-value">R$9.000</div>
+            <div class="inc-num-label">recuperados pela empresa</div>
+          </div>
+          <div class="inc-separator">=</div>
+          <div class="inc-num">
+            <div class="inc-num-value">8x</div>
+            <div class="inc-num-label">de retorno líquido</div>
+          </div>
+        </div>
+        <a href="https://wa.me/5527996461689?text=Quero%20entender%20o%20programa%20de%20incentivo%20para%20motoristas"
+           target="_blank" class="btn btn-dark" style="font-size:17px;padding:18px 40px;">
+          &#x1F4AC; Quero entender o programa de incentivo
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================
+       BENEFÍCIOS
+  ======================== -->
+  <section id="beneficios">
+    <div class="container">
+      <div class="benefits-header">
+        <div class="section-label">Benefícios Completos</div>
+        <h2 class="section-title">Uma solução. Resultado em todas<br/>as frentes da operação.</h2>
+      </div>
+
+      <div class="benefits-grid">
+        <div class="benefit-card">
+          <div class="benefit-icon">&#x1F4B0;</div>
+          <div class="benefit-title">Redução de Custos</div>
+          <div class="benefit-desc">Menos combustível, menos manutenção corretiva, menos sinistros. Economia real e mensurável.</div>
+        </div>
+        <div class="benefit-card">
+          <div class="benefit-icon">&#x1F69A;</div>
+          <div class="benefit-title">Gestão de Entrega</div>
+          <div class="benefit-desc">Motoristas com rota otimizada, prova de entrega digital e acerto de contas automático.</div>
+        </div>
+        <div class="benefit-card">
+          <div class="benefit-icon">&#x1F6E1;&#xFE0F;</div>
+          <div class="benefit-title">Segurança da Frota</div>
+          <div class="benefit-desc">ADAS + DMS previnem acidentes. Menos riscos, menos passivo jurídico e menor prêmio de seguro.</div>
+        </div>
+        <div class="benefit-card">
+          <div class="benefit-icon">&#x1F4F1;</div>
+          <div class="benefit-title">App do Motorista</div>
+          <div class="benefit-desc">Roteiro no celular, baixa de entrega com foto, geofencing e Score em tempo real.</div>
+        </div>
+        <div class="benefit-card">
+          <div class="benefit-icon">&#x1F4CA;</div>
+          <div class="benefit-title">Dashboard Completo</div>
+          <div class="benefit-desc">Painel centralizado com posição, telemetria CAN, vídeo e indicadores de desempenho.</div>
+        </div>
+        <div class="benefit-card">
+          <div class="benefit-icon">&#x1F504;</div>
+          <div class="benefit-title">Integração ERP/TMS</div>
+          <div class="benefit-desc">Dados fluem automaticamente para WinThor, onBlox e roteirizador. Zero digitação manual.</div>
+        </div>
+        <div class="benefit-card">
+          <div class="benefit-icon">&#x2B50;</div>
+          <div class="benefit-title">Score de Motoristas</div>
+          <div class="benefit-desc">Classificação automática por desempenho. Base justa para bônus e treinamentos direcionados.</div>
+        </div>
+        <div class="benefit-card">
+          <div class="benefit-icon">&#x1F4F7;</div>
+          <div class="benefit-title">Evidências em Vídeo</div>
+          <div class="benefit-desc">Câmera G40PRO registra cada evento. Prova visual para disputas, sinistros e auditorias.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================
+       IMPLEMENTAÇÃO
+  ======================== -->
+  <section id="implantacao">
+    <div class="container">
+      <div class="timeline-header">
+        <div class="section-label">Implementação</div>
+        <h2 class="section-title">Do zero ao funcionando<br/>em 12 semanas</h2>
+        <p class="section-sub" style="margin:16px auto 0;">
+          Um cronograma estruturado e testado para sua frota entrar em produção
+          com segurança e sem travar a operação atual.
+        </p>
+      </div>
+
+      <div class="phases">
+        <div class="phase">
+          <div class="phase-num">1</div>
+          <div class="phase-content">
+            <div class="phase-period">Semanas 1 – 2</div>
+            <div class="phase-title">Planejamento e Arquitetura</div>
+            <div class="phase-items">
+              <div class="phase-item"><span class="check" style="width:16px;height:16px;font-size:9px;">✓</span> Mapeamento dos parâmetros CAN da frota (RPM, consumo, odômetro)</div>
+              <div class="phase-item"><span class="check" style="width:16px;height:16px;font-size:9px;">✓</span> Desenho das APIs de comunicação entre sistemas</div>
+              <div class="phase-item"><span class="check" style="width:16px;height:16px;font-size:9px;">✓</span> Alinhamento do fluxo do pedido até o acerto de contas</div>
+            </div>
+          </div>
+        </div>
+        <div class="phase">
+          <div class="phase-num">2</div>
+          <div class="phase-content">
+            <div class="phase-period">Semanas 3 – 8</div>
+            <div class="phase-title">Desenvolvimento e Integrações</div>
+            <div class="phase-items">
+              <div class="phase-item"><span class="check" style="width:16px;height:16px;font-size:9px;">✓</span> Módulo ERP: faturamento e volume de vendas</div>
+              <div class="phase-item"><span class="check" style="width:16px;height:16px;font-size:9px;">✓</span> Módulo WMS: carga, lote e validade vinculados à rota</div>
+              <div class="phase-item"><span class="check" style="width:16px;height:16px;font-size:9px;">✓</span> Módulo Telemetria CAN: rastreamento físico integrado</div>
+              <div class="phase-item"><span class="check" style="width:16px;height:16px;font-size:9px;">✓</span> TMS & Roteirização automática com custo de rota</div>
+            </div>
+          </div>
+        </div>
+        <div class="phase">
+          <div class="phase-num">3</div>
+          <div class="phase-content">
+            <div class="phase-period">Semanas 9 – 10</div>
+            <div class="phase-title">Validação em Campo</div>
+            <div class="phase-items">
+              <div class="phase-item"><span class="check" style="width:16px;height:16px;font-size:9px;">✓</span> Envio de coordenadas ao TMS em tempo real</div>
+              <div class="phase-item"><span class="check" style="width:16px;height:16px;font-size:9px;">✓</span> App do motorista: baixa de entrega com geofencing</div>
+              <div class="phase-item"><span class="check" style="width:16px;height:16px;font-size:9px;">✓</span> Cruzamento de telemetria CAN com baixa na app</div>
+            </div>
+          </div>
+        </div>
+        <div class="phase">
+          <div class="phase-num">4</div>
+          <div class="phase-content">
+            <div class="phase-period">Semanas 11 – 12</div>
+            <div class="phase-title">Encerramento Financeiro e Testes</div>
+            <div class="phase-items">
+              <div class="phase-item"><span class="check" style="width:16px;height:16px;font-size:9px;">✓</span> Acerto de contas: conciliação de custos reais da rota</div>
+              <div class="phase-item"><span class="check" style="width:16px;height:16px;font-size:9px;">✓</span> Testes ponta a ponta com dados simulados</div>
+            </div>
+          </div>
+        </div>
+        <div class="phase">
+          <div class="phase-num">5</div>
+          <div class="phase-content">
+            <div class="phase-period">Semana 13+</div>
+            <div class="phase-title">Piloto e Go-Live Total</div>
+            <div class="phase-items">
+              <div class="phase-item"><span class="check" style="width:16px;height:16px;font-size:9px;">✓</span> Treinamento: monitoramento, armazém, motoristas e financeiro</div>
+              <div class="phase-item"><span class="check" style="width:16px;height:16px;font-size:9px;">✓</span> Operação piloto com frota reduzida (3 a 5 veículos)</div>
+              <div class="phase-item"><span class="check" style="width:16px;height:16px;font-size:9px;">✓</span> Go-Live: viragem definitiva para o novo sistema integrado</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================
+       CTA
+  ======================== -->
+  <section id="cta">
+    <div class="container">
+      <div class="cta-inner">
+        <div class="badge" style="margin:0 auto 24px;">&#x1F525; Vagas Limitadas — Implantação Imediata</div>
+        <h2 class="cta-title">
+          Pronto para transformar<br/>custo em resultado?
+        </h2>
+        <p class="cta-sub">
+          Fale agora com um especialista da 4x4 Rastreamento e receba uma
+          análise personalizada da sua frota — sem compromisso.
+        </p>
+        <div class="cta-actions">
+          <a href="https://wa.me/5527996461689?text=Quero%20uma%20an%C3%A1lise%20da%20minha%20frota%20com%20a%20Telemetria%20Avan%C3%A7ada%20G40PRO"
+             target="_blank" class="btn btn-whatsapp">
+            &#x1F4AC; Falar pelo WhatsApp
+          </a>
+          <a href="https://wa.me/5527999934007?text=Quero%20saber%20mais%20sobre%20a%20Telemetria%20Avan%C3%A7ada"
+             target="_blank" class="btn btn-dark" style="font-size:16px;padding:18px 36px;">
+            &#x1F4DE; Segundo WhatsApp
+          </a>
+        </div>
+        <div class="cta-trust">
+          <div class="trust-item">&#x1F512; Dados seguros e criptografados</div>
+          <div class="trust-item">&#x1F527; Instalação por técnico certificado</div>
+          <div class="trust-item">&#x1F4CB; Treinamento incluído</div>
+          <div class="trust-item">&#x1F4C5; Suporte pós-implantação</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================
+       FOOTER
+  ======================== -->
+  <footer>
+    <div class="container">
+      <div class="footer-inner">
+        <div>
+          <div class="footer-brand-name">4x4 <span>Rastreamento</span></div>
+          <div class="footer-desc">
+            Especialistas em telemetria avançada, videomonitoramento e integração
+            de sistemas para frotas de todos os tamanhos.
+            Tecnologia que transforma operação em vantagem competitiva.
+          </div>
+        </div>
+        <div>
+          <div class="footer-col-title">Solução</div>
+          <div class="footer-links">
+            <a href="#camera"     class="footer-link">Câmera G40PRO</a>
+            <a href="#adas"       class="footer-link">Sistema ADAS</a>
+            <a href="#can"        class="footer-link">Rede CAN</a>
+            <a href="#roi"        class="footer-link">ROI & Incentivos</a>
+            <a href="#implantacao"class="footer-link">Implementação</a>
+          </div>
+        </div>
+        <div>
+          <div class="footer-col-title">Contato</div>
+          <div class="footer-contact-item">
+            &#x1F4F2;
+            <a href="https://wa.me/5527996461689" target="_blank" style="color:rgba(255,255,255,.65);">
+              (27) 99646-1689
+            </a>
+          </div>
+          <div class="footer-contact-item">
+            &#x1F4F2;
+            <a href="https://wa.me/5527999934007" target="_blank" style="color:rgba(255,255,255,.65);">
+              (27) 99993-4007
+            </a>
+          </div>
+          <div class="footer-contact-item">
+            &#x1F310;
+            <a href="https://rastreamento.4x4autocenter.com.br" target="_blank" style="color:rgba(255,255,255,.65);">
+              rastreamento.4x4autocenter.com.br
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-copy">© 2025 4x4 Rastreamento. Todos os direitos reservados.</div>
+        <div class="footer-copy">Hikvision G40PRO | ADAS | Rede CAN | Telemetria Avançada</div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Smooth active nav highlight on scroll
+    const sections = document.querySelectorAll('section[id]');
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY + 80;
+      sections.forEach(s => {
+        if (y >= s.offsetTop && y < s.offsetTop + s.offsetHeight) {
+          document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+        }
+      });
+    });
+
+    // Animate numbers on scroll into view
+    const animateNumbers = (el, target, suffix = '') => {
+      let start = 0;
+      const duration = 1600;
+      const step = target / (duration / 16);
+      const timer = setInterval(() => {
+        start += step;
+        if (start >= target) {
+          start = target;
+          clearInterval(timer);
+        }
+        el.textContent = Math.floor(start).toLocaleString('pt-BR') + suffix;
+      }, 16);
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+
+    document.querySelectorAll('.pillar-card, .adas-card, .benefit-card, .phase').forEach(el => {
+      observer.observe(el);
+    });
+  </script>
+</body>
+</html>
